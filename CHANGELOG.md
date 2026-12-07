@@ -12,6 +12,7 @@ First version of the public repository. The app itself works as before.
 - Build hardening: Python packages are installed from a hash-pinned lock file (`requirements-lock.txt`), GitHub Actions are pinned to commit SHAs, and the job that installs packages has a read-only token.
 - Releases are created as drafts by default and published after checking. Tests run on Windows for every push and pull request.
 - Documentation, the intro page and the exe file properties are now in English (the app UI still supports 10 languages). The exe copyright field mentions the MIT License.
+- New English screenshots, rendered from the real GUI code on a virtual display by `tools/make_screens.py` (no personal desktop can appear in them). `SECURITY.md` explains how to report vulnerabilities privately.
 
 ## v1.1.3 (2026-12-07)
 

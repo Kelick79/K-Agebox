@@ -53,7 +53,7 @@ The same characters can arrive as different bytes depending on the input method 
 3. `dist\agebox.exe` (GUI) and `dist\agebox-cli.exe` (command line) are created. age is bundled inside, so **the single exe** works wherever you move it.
 4. At the end, `privacy_scan.py` reports whether information about your PC, such as your user folder path, ended up in the exe. Check this warning before sharing a build you made yourself.
 
-The UI uses CustomTkinter and follows the Windows light/dark setting (`AGEBOX_THEME=light|dark` forces one). `make_icon.py` draws the icon into `assets\agebox.ico`.
+The UI uses CustomTkinter and follows the Windows light/dark setting (`AGEBOX_THEME=light|dark` forces one). `make_icon.py` draws the icon into `assets\agebox.ico`, and `tools/make_screens.py` renders the screenshots in `docs/screens/` from the real GUI code on a virtual display.
 
 ### age binaries
 

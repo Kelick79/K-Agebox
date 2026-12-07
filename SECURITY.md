@@ -6,6 +6,9 @@ Please **do not open a public issue** for security problems.
 Report them privately through GitHub: open the repository's **Security** tab and choose **Report a vulnerability**
 (GitHub private vulnerability reporting). Only the maintainer can see the report.
 
+If that button is not available, open an issue titled "Security contact request" **without any details**,
+and the maintainer will set up a private channel (for example a temporary private security advisory) with you.
+
 Useful details: the agebox version (`agebox-cli --version`), Windows version, steps to reproduce, and what an attacker
 could gain. Please never include real passwords or real encrypted files.
 

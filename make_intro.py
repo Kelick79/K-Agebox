@@ -143,7 +143,7 @@ def build(out_dir: Path) -> Path:
 <main class="wrap">
   <section>
     <h2>Screens</h2>
-    <p class="sub">Follows the Windows light/dark setting automatically. Screenshots show the Korean UI.</p>
+    <p class="sub">Follows the Windows light/dark setting automatically. Screenshots are rendered on Linux (<code>tools/make_screens.py</code>), so fonts and icons differ slightly from Windows.</p>
     <div class="shots">
       {screen("main-light.png", "Light theme")}
       {screen("main-dark.png", "Dark theme")}
@@ -172,7 +172,7 @@ def build(out_dir: Path) -> Path:
     <p class="sub">It starts in the Windows display language, or in English if that language is not supported or cannot be detected. A choice made in the top-right list is remembered for next time.</p>
     <div class="langs">{langs}</div>
     <div class="shots" style="grid-template-columns:1fr;margin-top:16px">
-      {screen("languages.png", "English · 日本語 · 简体中文 · Deutsch (rendered on Linux, so fonts differ slightly from Windows)")}
+      {screen("languages.png", "English · 日本語 · 简体中文 · Deutsch")}
     </div>
     <div class="note" style="margin-top:16px">
       <ul>
