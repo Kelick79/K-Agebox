@@ -1,11 +1,11 @@
-"""공식 age Windows 릴리스를 받아 bin/에 넣습니다. build.bat와 GitHub Actions가 부릅니다.
+"""Downloads the official age Windows release into bin/. Called by build.bat and GitHub Actions.
 
-- 받는 곳: https://github.com/FiloSottile/age/releases (아래 AGE_VERSION)
-- zip의 SHA-256을 아래 값과 비교해 다르면 아무것도 쓰지 않고 멈춥니다.
-- bin/에 age.exe, age-plugin-batchpass.exe, LICENSE-age 를 둡니다. bin/은 git에 넣지 않습니다.
-- 이미 있고 해시가 맞으면 다시 받지 않습니다.
+- Source: https://github.com/FiloSottile/age/releases (AGE_VERSION below)
+- The zip and both executables are checked against the SHA-256 values below; on any mismatch nothing is written.
+- Writes bin/age.exe, bin/age-plugin-batchpass.exe and bin/LICENSE-age. bin/ is not committed.
+- Does nothing when the files are already there with the right hashes.
 
-age 버전을 올릴 때는 AGE_VERSION, ZIP_SHA256, EXE_SHA256을 함께 고치고 CHANGELOG에 적습니다.
+When updating age, change AGE_VERSION, ZIP_SHA256 and EXE_SHA256 together and note it in CHANGELOG.md.
 """
 from __future__ import annotations
 

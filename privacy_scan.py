@@ -1,14 +1,16 @@
-"""파일에 개인 식별 정보가 들어 있는지 검사합니다. 저장소 테스트와 릴리스 빌드(exe, 소개 HTML, 릴리스 노트)가 함께 씁니다.
+"""Checks files for personally identifying information. Used by the repository tests and by the release build
+(exe, intro page, release notes).
 
-실행: python privacy_scan.py 파일또는폴더 ...     (걸리면 종료 코드 1)
+Usage: python privacy_scan.py FILE_OR_FOLDER ...     (exit code 1 when something is found)
 
-1) 막을 낱말: 평문으로 두지 않고 SHA-256 해시로만 둡니다(이 파일이 공개되어도 낱말이 드러나지 않게).
-   파일을 latin-1과 UTF-16LE로 읽어 소문자 영숫자 덩어리로 자르고, 모든 위치에서 낱말 길이만큼 잘라 해시를 비교합니다.
-   붙여 쓴 경로, 이메일, exe 안의 UTF-16 문자열 속에 숨어 있어도 걸립니다.
-2) 사용자 폴더 경로: 바이너리에 빌드한 PC의 `C:\\Users\\<이름>` 이나 `/home/<이름>` 이 박혀 있으면 걸립니다.
-   GitHub Actions 러너의 공용 계정(runneradmin 등)은 허용합니다.
+1) Banned words are stored only as SHA-256 hashes, so this public file does not reveal them.
+   Each file is read as latin-1 and as UTF-16LE, split into lowercase alphanumeric runs, and every substring of a
+   banned word's length is hashed and compared. Words hidden inside paths, e-mail addresses or UTF-16 strings in an
+   exe are caught as well.
+2) User folder paths: `C:\\Users\\<name>` or `/home/<name>` of the build machine embedded in a file are reported.
+   The shared GitHub Actions runner accounts (runneradmin and similar) are allowed.
 
-새 낱말을 막으려면: python -c "import hashlib;print(hashlib.sha256(b'word').hexdigest())" 결과와 길이를 BANNED에 더합니다.
+To ban a new word: add its length and python -c "import hashlib;print(hashlib.sha256(b'word').hexdigest())" to BANNED.
 """
 from __future__ import annotations
 
@@ -17,14 +19,14 @@ import re
 import sys
 from pathlib import Path
 
-# (길이, sha256(소문자 낱말))
+# (length, sha256(lowercase word))
 BANNED = frozenset({
     (10, "1b9846779db4ca80e15dab8153dc9f0eb53f84f9f1c67f965f28fa7bd601f5cf"),
     (6, "7ee8118150e0ce023742beba6f10bf23aabbf0bc2c182f36fd1a6753cd21b4c6"),
     (7, "c1eb8e913000a8eb4e47226e1d8a9626a57c662197d9c051e6cf255d9c0c944f"),
     (7, "a5893a42b82043e945e25fba3ebd7d7d8b803b4bd946a1b8c461f62d6dc808d2"),
 })
-# 빌드 PC의 사용자 폴더. 러너 공용 계정과 문서 예시용 이름은 허용한다.
+# User folders of the build machine. Shared runner accounts and placeholder names are allowed.
 USER_PATH = re.compile(r"(?:[a-z]:[\\/]+users[\\/]+|/home/|/users/)([a-z0-9._-]{2,})", re.I)
 ALLOWED_USERS = {"runneradmin", "runner", "public", "default", "default user", "all users", "user", "username",
                  "me", "you", "name", "example"}

@@ -1,3 +1,5 @@
+# Direct dependencies. After changing this file, regenerate the hash-pinned lock used by the build:
+#   uv pip compile requirements.txt --generate-hashes --python-platform x86_64-pc-windows-msvc --python-version 3.12 --no-header -o requirements-lock.txt
 zstandard==0.25.0
 tkinterdnd2==0.7.0
 customtkinter==6.0.0

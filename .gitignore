@@ -9,3 +9,10 @@ version_info.txt
 .agebox-*.tmp
 releases/
 bin/
+
+# never commit encrypted outputs, secrets or local settings
+*.age
+.env
+*.pem
+*.key
+settings.json

@@ -1,9 +1,9 @@
-"""빌드한 exe에 들어가는 서드파티 구성요소의 라이선스 원문을 한 파일로 모읍니다.
+"""Collects the license texts of the third-party components bundled in the exe into one file.
 
-실행: python make_notices.py [출력폴더]   (기본: dist)  ->  THIRD_PARTY_LICENSES.txt
-설치된 패키지의 라이선스 파일(.dist-info), bin/LICENSE-age, Python과 Tcl/Tk 라이선스,
-THIRD_PARTY_NOTICES.md(Go 모듈, tkdnd 등 설치본에서 찾을 수 없는 원문)를 이어 붙입니다.
-build.bat와 GitHub Actions가 부르고, 결과는 릴리스에 함께 올립니다.
+Usage: python make_notices.py [output folder]   (default: dist)  ->  THIRD_PARTY_LICENSES.txt
+Concatenates the license files of the installed packages (.dist-info), bin/LICENSE-age, the Python and Tcl/Tk
+licenses, and THIRD_PARTY_NOTICES.md (texts that the installed packages do not carry, such as Go modules and tkdnd).
+Called by build.bat and GitHub Actions; the result is attached to every release.
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from importlib import metadata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-# exe에 들어가는 파이썬 패키지(직접 의존과 그 의존). PyInstaller는 부트로더 예외 조항 때문에 넣는다.
+# Python packages bundled in the exe (direct and transitive). PyInstaller is listed for its bootloader exception.
 PACKAGES = ["zstandard", "customtkinter", "darkdetect", "packaging", "tkinterdnd2", "pillow", "pyinstaller"]
 RULE = "=" * 78
 

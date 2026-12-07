@@ -1,8 +1,8 @@
-"""앱 소개 HTML 생성기. 릴리스(빌드)마다 build.bat가 부릅니다.
+"""Builds the app intro page (one self-contained HTML file). build.bat and the release workflow call it.
 
-version.py의 버전, CHANGELOG.md의 해당 버전 단락, assets/agebox.png 아이콘, docs/screens/*.png 화면을
-한 파일 안에 넣어(base64) 어디서나 열리는 HTML 하나를 만듭니다.
-실행: python make_intro.py [출력폴더]   (기본: dist)
+It embeds (base64) the version from version.py, that version's CHANGELOG.md section, the assets/agebox.png icon
+and the docs/screens/*.png screenshots, so the page opens anywhere without other files.
+Usage: python make_intro.py [output folder]   (default: dist)  ->  agebox-intro-v<version>.html
 """
 from __future__ import annotations
 
@@ -45,17 +45,17 @@ def build(out_dir: Path) -> Path:
     icon = b64(ROOT / "assets" / "agebox.png")
     head, items = changelog_section(VER)
     today = dt.date.today().isoformat()
-    changes = "".join(f"<li>{i}</li>" for i in items) or "<li>변경 기록이 없습니다.</li>"
+    changes = "".join(f"<li>{i}</li>" for i in items) or "<li>No changelog entry.</li>"
     langs = "".join(f'<div class="lang{" def" if c == "en" else ""}"><b>{html.escape(n)}</b>'
-                    f'<span>{c}{" · 기본" if c == "en" else ""}</span></div>' for c, n in LANGUAGES.items())
+                    f'<span>{c}{" · default" if c == "en" else ""}</span></div>' for c, n in LANGUAGES.items())
 
     page = f"""<!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="{AUTHOR}">
-<title>agebox v{VER} 소개</title>
+<title>agebox v{VER}</title>
 <link rel="icon" href="{icon}">
 <style>
   :root {{
@@ -124,134 +124,134 @@ def build(out_dir: Path) -> Path:
 <header class="hero">
   <div class="wrap">
     <div class="top">
-      <img class="icon" src="{icon}" alt="agebox 아이콘">
+      <img class="icon" src="{icon}" alt="agebox icon">
       <div>
         <h1>agebox <span class="badge">v{VER}</span></h1>
-        <div class="meta">Windows용 · 만든 사람 {AUTHOR} · {today}</div>
+        <div class="meta">for Windows · by {AUTHOR} · {today}</div>
       </div>
     </div>
-    <p class="lead">파일과 폴더를 암호로 봉인하는 타임캡슐입니다. 내용은 물론 <b>원래 이름과 폴더 구조까지</b> 숨기고, 끌어다 놓기 한 번으로 잠그고 풉니다.</p>
+    <p class="lead">A password time capsule for files and folders. It hides not only the contents but <b>the original names and folder structure</b>, and seals or opens with a single drag and drop.</p>
     <div class="tiles">
-      <div class="tile"><b>이름까지</b><span>밖에서는 무작위 이름의 파일 하나만 보입니다</span></div>
-      <div class="tile"><b>{len(LANGUAGES)}개 언어</b><span>처음엔 Windows 언어, 없으면 영어로 뜹니다</span></div>
-      <div class="tile"><b>1GB 5초</b><span>압축 안 되는 1GB 잠그기 (실측)</span></div>
-      <div class="tile"><b>exe 하나</b><span>설치 없이 어디로 옮겨도 동작</span></div>
+      <div class="tile"><b>Names too</b><span>Outside, you only see one randomly named file</span></div>
+      <div class="tile"><b>{len(LANGUAGES)} languages</b><span>Follows the Windows language, falls back to English</span></div>
+      <div class="tile"><b>1 GB in 5 s</b><span>Sealing 1 GB of incompressible data (measured)</span></div>
+      <div class="tile"><b>One exe</b><span>No install, runs from anywhere</span></div>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <section>
-    <h2>화면</h2>
-    <p class="sub">Windows의 밝은/어두운 설정을 따라 자동으로 바뀝니다.</p>
+    <h2>Screens</h2>
+    <p class="sub">Follows the Windows light/dark setting automatically. Screenshots show the Korean UI.</p>
     <div class="shots">
-      {screen("main-light.png", "밝은 테마")}
-      {screen("main-dark.png", "어두운 테마")}
+      {screen("main-light.png", "Light theme")}
+      {screen("main-dark.png", "Dark theme")}
     </div>
     <div class="shots small">
-      {screen("password-dark.png", "잠글 때 암호를 두 번 입력합니다")}
-      {screen("wrong-password.png", "암호가 틀리면 거부하고 아무것도 남기지 않습니다")}
+      {screen("password-dark.png", "Enter the password twice when sealing")}
+      {screen("wrong-password.png", "A wrong password is rejected and nothing is left behind")}
     </div>
   </section>
 
   <section>
-    <h2>무엇을 해 주나요</h2>
-    <p class="sub">압축률보다 속도와 "밖에서 못 보게 하기"에 맞췄습니다.</p>
+    <h2>What it does</h2>
+    <p class="sub">Built for speed and for keeping things unreadable from the outside, not for compression ratio.</p>
     <div class="cards">
-      <div class="card"><h3>이름까지 숨김</h3><p>결과 파일은 <code>k3v9q2xw7m.age</code>처럼 무작위 이름입니다. 원래 파일 이름, 폴더 구조, 개별 크기는 암호 안에만 있습니다.</p></div>
-      <div class="card"><h3>검증된 암호화</h3><p>암호화를 직접 만들지 않았습니다. 공식 age(v1.3.1, scrypt 암호 모드)를 그대로 씁니다.</p></div>
-      <div class="card"><h3>빠르고 가벼움</h3><p>묶기, 압축, 암호화가 한 줄로 흘러가서(스트리밍) 수십 GB도 메모리 약 300MB로 처리합니다.</p></div>
-      <div class="card"><h3>안전한 실패</h3><p>암호가 틀리거나 파일이 변조되면 거부하고, 반쯤 풀린 파일도 남기지 않습니다.</p></div>
-      <div class="card"><h3>덮어쓰지 않음</h3><p>같은 이름이 이미 있으면 <code>(1)</code>을 붙여 복원합니다. 원본은 그대로 둡니다.</p></div>
-      <div class="card"><h3>잠김 없는 형식</h3><p>표준 age 파일이라 이 도구가 없어도 공식 age와 zstd, tar로 풀 수 있습니다.</p></div>
+      <div class="card"><h3>Hides names</h3><p>The result gets a random name like <code>k3v9q2xw7m.age</code>. Original file names, folder structure and individual sizes exist only inside the encryption.</p></div>
+      <div class="card"><h3>Proven encryption</h3><p>No home-made cryptography. It uses the official age (v1.3.1, scrypt passphrase mode) as is.</p></div>
+      <div class="card"><h3>Fast and light</h3><p>Archiving, compression and encryption run as one stream, so even tens of GB need only about 300 MB of memory.</p></div>
+      <div class="card"><h3>Fails safely</h3><p>A wrong password or a tampered file is rejected, and no half-extracted files are left behind.</p></div>
+      <div class="card"><h3>Never overwrites</h3><p>If the name already exists, it restores with <code>(1)</code> added. Originals are left untouched.</p></div>
+      <div class="card"><h3>No lock-in</h3><p>It is a standard age file, so you can open it without this tool using the official age, zstd and tar.</p></div>
     </div>
   </section>
 
   <section>
-    <h2>화면 언어</h2>
-    <p class="sub">처음에는 Windows 표시 언어를 따라가고, 지원하지 않는 언어이거나 알아내지 못하면 영어로 띄웁니다. 창 오른쪽 위 목록에서 바꾸면 다음 실행에도 기억합니다.</p>
+    <h2>Languages</h2>
+    <p class="sub">It starts in the Windows display language, or in English if that language is not supported or cannot be detected. A choice made in the top-right list is remembered for next time.</p>
     <div class="langs">{langs}</div>
     <div class="shots" style="grid-template-columns:1fr;margin-top:16px">
-      {screen("languages.png", "English · 日本語 · 简体中文 · Deutsch 화면 (리눅스에서 그린 예시라 Windows 글꼴과 조금 다릅니다)")}
+      {screen("languages.png", "English · 日本語 · 简体中文 · Deutsch (rendered on Linux, so fonts differ slightly from Windows)")}
     </div>
     <div class="note" style="margin-top:16px">
       <ul>
-        <li><b>한글 같은 비영어 암호도 안심</b>: 같은 글자가 입력기에 따라 다른 바이트로 들어와도 같은 암호로 취급하도록 암호를 유니코드 NFC로 맞춰서 넘깁니다. 영문 암호는 그대로이고, 예전 파일도 그대로 열립니다.</li>
-        <li>오른쪽에서 왼쪽으로 쓰는 언어(아랍어, 히브리어)는 화면 배치가 깨져서 넣지 않았습니다.</li>
-        <li>명령줄 <code>agebox-cli</code>의 메시지도 같은 언어를 따르고, <code>AGEBOX_LANG=ja</code>처럼 바꿀 수 있습니다.</li>
+        <li><b>Non-English passwords are safe</b>: passwords are normalized to Unicode NFC, so the same characters typed through different input methods count as the same password. ASCII passwords are unchanged and older files still open.</li>
+        <li>Right-to-left languages (Arabic, Hebrew) are not included because Tkinter cannot lay them out properly.</li>
+        <li>The command line <code>agebox-cli</code> follows the same language and can be changed with e.g. <code>AGEBOX_LANG=ja</code>.</li>
       </ul>
     </div>
   </section>
 
   <section>
-    <h2>암호 입력 실수 막기</h2>
-    <p class="sub">잠근 뒤에 암호가 틀리면 아무도 열 수 없으니, 입력하는 순간에 알려 줍니다.</p>
+    <h2>Preventing password typos</h2>
+    <p class="sub">A mistyped password at sealing time means nobody can open the file, so agebox warns you while you type.</p>
     <div class="cards">
-      <div class="card"><h3>Caps Lock 표시</h3><p>대문자 고정이 켜져 있으면 암호 칸 아래에 바로 뜹니다.</p></div>
-      <div class="card"><h3>한/영 상태 표시</h3><p>한글·일본어·중국어 입력 모드나 러시아어 같은 비라틴 자판이면 알려 줍니다.</p></div>
-      <div class="card"><h3>두 번 입력, 바로 확인</h3><p>잠글 때 두 칸이 같은지 입력하는 동안 보여 주고, 같아질 때까지 잠그지 않습니다.</p></div>
+      <div class="card"><h3>Caps Lock warning</h3><p>Shown right under the password field when Caps Lock is on.</p></div>
+      <div class="card"><h3>Input mode warning</h3><p>Warns when a Korean, Japanese or Chinese input mode or a non-Latin keyboard such as Russian is active.</p></div>
+      <div class="card"><h3>Typed twice, checked live</h3><p>When sealing, it shows whether both fields match as you type and will not seal until they do.</p></div>
     </div>
     <div class="shots" style="grid-template-columns:1fr;margin-top:16px">
-      {screen("password-warnings.png", "두 암호가 다를 때(왼쪽)와 같을 때(오른쪽). Caps Lock과 한글 모드 표시, 영어 외 글자 안내")}
+      {screen("password-warnings.png", "Passwords differ (left) and match (right), with Caps Lock, input mode and non-English character notices")}
     </div>
   </section>
 
   <section>
-    <h2>쓰는 법</h2>
-    <p class="sub">설치가 필요 없습니다. <code>agebox.exe</code>를 원하는 곳에 두고 실행하세요.</p>
+    <h2>How to use</h2>
+    <p class="sub">No installation. Put <code>agebox.exe</code> anywhere and run it.</p>
     <ol class="steps">
-      <li><b>잠그기</b>: 파일이나 폴더를 창(또는 exe 아이콘) 위에 끌어다 놓고, 암호를 두 번 입력합니다. 원본 옆에 무작위 이름의 <code>.age</code> 파일이 생깁니다. 여러 개를 한 번에 놓으면 한 파일로 묶입니다.</li>
-      <li><b>풀기</b>: <code>.age</code> 파일을 끌어다 놓고 암호를 입력합니다. 같은 위치에 원래 이름으로 복원됩니다.</li>
-      <li><b>버튼으로</b>: 아래의 "파일 잠그기 · 폴더 잠그기 · 풀기" 버튼으로 골라도 됩니다.</li>
-      <li><b>탐색기 메뉴</b>: <code>agebox.exe</code> 바로가기를 <code>shell:sendto</code> 폴더에 넣으면 우클릭 → 보내기 → agebox 로 쓸 수 있습니다.</li>
+      <li><b>Seal</b>: drop files or folders on the window (or the exe icon) and enter a password twice. A randomly named <code>.age</code> file appears next to the originals. Dropping several items at once bundles them into one file.</li>
+      <li><b>Open</b>: drop a <code>.age</code> file and enter the password. Everything is restored in the same place under the original names.</li>
+      <li><b>Buttons</b>: you can also use the Seal files, Seal folder and Open buttons.</li>
+      <li><b>Explorer menu</b>: put a shortcut to <code>agebox.exe</code> in the <code>shell:sendto</code> folder to use right-click, Send to, agebox.</li>
     </ol>
   </section>
 
   <section>
-    <h2>속도</h2>
-    <p class="sub">2026-12-03 이 버전의 exe로 Windows 11 PC에서 잰 값입니다. PC마다 다를 수 있습니다.</p>
+    <h2>Speed</h2>
+    <p class="sub">Measured on a Windows 11 PC with the v1.0.0 exe on 2026-12-03. Results vary by PC.</p>
     <table>
-      <tr><th>데이터</th><th>잠그기</th><th>풀기</th></tr>
-      <tr><td>작은 폴더 (5MB)</td><td class="n">약 2초</td><td class="n">약 2초</td></tr>
-      <tr><td>압축 안 되는 500MB</td><td class="n">5.3초</td><td class="n">3.2초</td></tr>
-      <tr><td>압축 안 되는 1GB</td><td class="n">5.1초</td><td class="n">8.2초</td></tr>
+      <tr><th>Data</th><th>Seal</th><th>Open</th></tr>
+      <tr><td>Small folder (5 MB)</td><td class="n">about 2 s</td><td class="n">about 2 s</td></tr>
+      <tr><td>500 MB incompressible</td><td class="n">5.3 s</td><td class="n">3.2 s</td></tr>
+      <tr><td>1 GB incompressible</td><td class="n">5.1 s</td><td class="n">8.2 s</td></tr>
     </table>
-    <p class="sub" style="margin-top:10px">작업마다 약 0.6초는 age가 암호를 키로 바꾸는 시간입니다. 무차별 대입을 어렵게 하려고 일부러 느리게 만든 단계입니다.</p>
+    <p class="sub" style="margin-top:10px">About 0.6 s of every operation is age turning the password into a key. This step is deliberately slow to make brute-force guessing hard.</p>
   </section>
 
   <section>
-    <h2>알아둘 점</h2>
+    <h2>Good to know</h2>
     <div class="note">
       <ul>
-        <li><b>암호를 잊으면 누구도 복구할 수 없습니다.</b> 단어 4개 이상을 이은 긴 암호를 권합니다.</li>
-        <li>밖에서 보이는 것은 대략의 전체 크기, 파일 날짜, age 파일이라는 사실뿐입니다. 이름이 무작위라 본인도 구분이 어려우니 메모로 관리하거나 <code>agebox-cli l 파일.age</code>로 안의 목록을 확인하세요.</li>
-        <li>잠근 뒤 원본은 그대로 남습니다. 필요하면 직접 지우세요.</li>
+        <li><b>If you forget the password, nobody can recover the files.</b> A long password of four or more words is recommended.</li>
+        <li>From outside, only the approximate total size, the file date and the fact that it is an age file are visible. Random names are hard to tell apart, so keep notes or list the contents with <code>agebox-cli l file.age</code>.</li>
+        <li>Originals stay in place after sealing. Delete them yourself if needed.</li>
       </ul>
     </div>
   </section>
 
   <section>
-    <h2>이 도구 없이 푸는 법</h2>
-    <p class="sub">공식 age 1.x, zstd, tar만 있으면 됩니다.</p>
-<pre>age -d -o 파일.tar.zst k3v9q2xw7m.age      (암호 입력)
-zstd -d 파일.tar.zst
-tar xf 파일.tar</pre>
+    <h2>Opening without agebox</h2>
+    <p class="sub">All you need is the official age 1.x, zstd and tar.</p>
+<pre>age -d -o out.tar.zst k3v9q2xw7m.age      (enter the password)
+zstd -d out.tar.zst
+tar xf out.tar</pre>
   </section>
 
   <section>
-    <h2>v{VER}에서 달라진 점 <span style="font-size:15px;color:var(--muted);font-weight:400">{html.escape(head)}</span></h2>
+    <h2>What is new in v{VER} <span style="font-size:15px;color:var(--muted);font-weight:400">{html.escape(head)}</span></h2>
     <ul class="log">{changes}</ul>
   </section>
 
   <footer>
-    agebox v{VER} · 만든 사람 {AUTHOR} · MIT License · 암호화: <a href="https://github.com/FiloSottile/age" target="_blank" rel="noopener">age</a> (BSD-3-Clause) · 압축: zstd
+    agebox v{VER} · by {AUTHOR} · MIT License · encryption: <a href="https://github.com/FiloSottile/age" target="_blank" rel="noopener">age</a> (BSD-3-Clause) · compression: zstd
   </footer>
 </main>
 </body>
 </html>
 """
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"agebox-소개-v{VER}.html"
+    out = out_dir / f"agebox-intro-v{VER}.html"
     out.write_text(page, encoding="utf-8")
     print(out)
     return out

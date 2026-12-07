@@ -1,60 +1,61 @@
-# 변경 기록
+# Changelog
 
-버전은 `version.py` 한 곳에서 정합니다. 새 버전을 낼 때는 그 값을 올리고, 여기에 한 단락을 적습니다. 태그 `vX.Y.Z`는 릴리스 워크플로가 만듭니다.
+The version is set in one place, `version.py`. For a new version, raise it there and add a section here. The release workflow creates the `vX.Y.Z` tag, and the section becomes the release notes.
 
 ## v1.1.4 (2026-12-07)
 
-공개 저장소 첫 버전입니다. 앱 기능은 그대로입니다.
+First version of the public repository. The app itself works as before.
 
-- MIT 라이선스(`LICENSE`)와 서드파티 고지(`THIRD_PARTY_NOTICES.md`)를 넣었습니다. 릴리스마다 빌드에 쓰인 패키지의 라이선스 원문 모음(`THIRD_PARTY_LICENSES.txt`)도 함께 올립니다.
-- 저장소에 age 실행 파일을 넣지 않습니다. 빌드할 때 `fetch_age.py`가 공식 age v1.3.1 Windows 릴리스를 받아 SHA-256을 확인합니다. 이전 버전에 들어 있던 age는 같은 v1.3.1 소스를 직접 빌드한 것이었고, 이제는 공식 릴리스 바이너리를 그대로 씁니다.
-- 개인정보 검사(`privacy_scan.py`)를 저장소의 모든 파일과 릴리스 산출물(exe, 소개 HTML, 릴리스 노트)에 돌립니다. 걸리면 릴리스를 올리지 않습니다.
-- 릴리스는 기본으로 초안(draft)으로 올라가고, 확인한 뒤 공개합니다. 푸시와 풀 리퀘스트마다 Windows에서 테스트를 돌립니다.
-- exe 파일 속성의 저작권 표기에 MIT License를 적었습니다.
+- Added the MIT license (`LICENSE`) and third-party notices (`THIRD_PARTY_NOTICES.md`). Every release also includes the collected license texts of the packages used in the build (`THIRD_PARTY_LICENSES.txt`) and `SHA256SUMS.txt`.
+- The repository no longer contains age executables. At build time `fetch_age.py` downloads the official age v1.3.1 Windows release and checks its SHA-256. Earlier versions bundled age built from the same v1.3.1 source; now the official release binaries are used unchanged.
+- A privacy scan (`privacy_scan.py`) checks every file in the repository and every release file (exe, intro page, release notes). A release is not published if anything is found.
+- Build hardening: Python packages are installed from a hash-pinned lock file (`requirements-lock.txt`), GitHub Actions are pinned to commit SHAs, and the job that installs packages has a read-only token.
+- Releases are created as drafts by default and published after checking. Tests run on Windows for every push and pull request.
+- Documentation, the intro page and the exe file properties are now in English (the app UI still supports 10 languages). The exe copyright field mentions the MIT License.
 
 ## v1.1.3 (2026-12-07)
 
-앱 기능은 그대로이고, 저장소와 문서를 정리한 버전입니다.
+Repository and documentation cleanup. The app works as before.
 
-- README의 예시 경로를 일반 경로로 바꿨습니다.
-- 저장소 파일 검사 테스트(`tests/test_no_real_name.py`)를 넣었습니다.
-- 설정은 계속 `%APPDATA%\agebox`에 저장되므로 기존 설치본과 그대로 호환됩니다.
+- Replaced an example path in the README with a generic one.
+- Added a test that checks the repository files (`tests/test_no_real_name.py`).
+- Settings stay in `%APPDATA%\agebox`, so existing installs keep working.
 
 ## v1.1.2 (2026-12-05)
 
-- 만든 사람 표기를 **Kelick - Directed by Human**로 통일했습니다: exe 파일 속성(회사, 저작권), 앱 화면 오른쪽 아래, `agebox-cli --version`, 소개 HTML, README.
+- Unified the author credit as **Kelick - Directed by Human**: exe file properties (company, copyright), the bottom-right corner of the window, `agebox-cli --version`, the intro page and the README.
 
 ## v1.1.1 (2026-12-05)
 
-암호를 잘못 넣는 실수를 막는 표시를 넣었습니다.
+Indicators that help avoid typing the wrong password.
 
-- 암호 창에서 **Caps Lock이 켜져 있으면** 황동색 표시가 뜹니다.
-- **영어가 아닌 입력 상태**도 표시합니다. 한국어·일본어·중국어 입력기는 한글·히라가나·중국어 모드일 때만, 러시아어·그리스어 같은 라틴 문자가 아닌 자판은 선택돼 있으면 항상 뜹니다. 독일어·프랑스어 같은 라틴 자판은 표시하지 않습니다.
-- 암호에 **영어 외 글자가 들어 있으면** "agebox에서는 문제없지만 다른 age 도구로는 안 열릴 수 있다"는 안내가 뜹니다.
-- 잠글 때는 원래대로 암호를 두 번 입력하고, 이제 **두 칸이 같은지 입력하는 동안 바로** 보여 줍니다. 같아질 때까지 잠그기 버튼이 눌리지 않습니다. 풀 때는 한 번만 입력합니다.
-- 새 문장 4개를 10개 언어 모두에 넣었고, 입력 상태 판정 테스트 5개를 더했습니다.
+- A brass-colored notice appears in the password dialog **when Caps Lock is on**.
+- It also shows **a non-English input state**: Korean, Japanese and Chinese IMEs only in Hangul, Hiragana or Chinese mode, and non-Latin keyboards such as Russian or Greek whenever selected. Latin keyboards such as German or French show nothing.
+- If the password **contains non-English characters**, a note says it works in agebox but may not open with other age tools.
+- Sealing still asks for the password twice, and now **shows live whether both fields match**. The Seal button stays disabled until they do. Opening asks once.
+- Added four new strings in all 10 languages and five tests for the input state logic.
 
 ## v1.1.0 (2026-12-05)
 
-화면을 10개 언어로 볼 수 있습니다.
+The UI is available in 10 languages.
 
-- 지원 언어: English, 한국어, 日本語, 简体中文, 繁體中文, Español, Deutsch, Français, Português (Brasil), Русский. 아랍어·히브리어처럼 오른쪽에서 왼쪽으로 쓰는 언어는 화면 배치가 깨져서 넣지 않았습니다.
-- 처음에는 Windows 표시 언어를 따라가고, 지원하지 않는 언어이거나 알아내지 못하면 영어로 띄웁니다. 오른쪽 위 목록에서 직접 고를 수 있고, 고른 언어는 `%APPDATA%\agebox\settings.json`에 저장됩니다.
-- 언어마다 Windows 기본 글꼴을 골라 씁니다(한국어 맑은 고딕, 일본어 Yu Gothic UI, 간체 Microsoft YaHei UI, 번체 Microsoft JhengHei UI, 그 밖에는 Segoe UI).
-- 명령줄(`agebox-cli`)의 안내와 오류 메시지도 같은 언어를 따릅니다. `AGEBOX_LANG=ko`처럼 바꿀 수 있습니다.
-- 암호를 유니코드 NFC로 정규화해서 age에 넘깁니다. 한글처럼 같은 글자가 입력기에 따라 다른 바이트로 들어와도 같은 암호로 취급합니다. ASCII 암호는 바뀌지 않고, 예전 파일은 정규화한 암호가 맞지 않으면 입력 그대로 한 번 더 시도해서 엽니다.
-- 문장은 `locales\` 폴더에 언어 하나당 파일 하나로 들어 있어 고치기 쉽습니다. 빠진 문장은 영어로 대신 보입니다.
-- 릴리스 빌드에서 Windows의 실제 age.exe로 단위 테스트를 먼저 돌립니다.
+- Languages: English, 한국어, 日本語, 简体中文, 繁體中文, Español, Deutsch, Français, Português (Brasil), Русский. Right-to-left languages such as Arabic and Hebrew are not included because the layout breaks.
+- The app starts in the Windows display language, or in English when that language is not supported or cannot be detected. The top-right list lets you choose, and the choice is saved in `%APPDATA%\agebox\settings.json`.
+- Each language uses a Windows default font (Malgun Gothic for Korean, Yu Gothic UI for Japanese, Microsoft YaHei UI for Simplified Chinese, Microsoft JhengHei UI for Traditional Chinese, Segoe UI otherwise).
+- Command line (`agebox-cli`) messages and errors follow the same language and can be changed with e.g. `AGEBOX_LANG=ko`.
+- Passwords are normalized to Unicode NFC before they are passed to age, so the same characters typed as different bytes count as the same password. ASCII passwords are unchanged, and older files are retried with the password exactly as typed if the normalized one does not match.
+- Strings live in the `locales` folder, one file per language. Missing strings fall back to English.
+- The release build runs the unit tests with the real Windows age.exe first.
 
 ## v1.0.0 (2026-12-03)
 
-첫 정식 버전입니다.
+First stable version.
 
-- 파일·폴더를 tar로 묶고 zstd로 압축한 뒤 공식 age(v1.3.1, scrypt 암호 모드)로 통째 암호화합니다. 전 과정이 스트리밍이라 파일 크기와 상관없이 메모리 사용량이 일정합니다.
-- 결과 파일 이름은 무작위(`k3v9q2xw7m.age` 형태)이고, 원래 이름·폴더 구조·크기는 암호 안에만 있습니다.
-- 틀린 암호나 손상된 파일은 거부하고, 아무 파일도 남기지 않습니다. 같은 이름이 이미 있으면 덮어쓰지 않고 `(1)`을 붙입니다.
-- 화면: CustomTkinter로 만든 타임캡슐 디자인(건메탈과 황동)입니다. Windows 밝은/어두운 설정을 따라가고, 끌어다 놓기와 버튼 선택을 지원합니다.
-- 아이콘: 건메탈 캡슐에 황동 띠와 다이얼 자물쇠를 얹은 원작 디자인입니다(`make_icon.py`).
-- 작업 스레드는 화면을 직접 건드리지 않고 큐로만 결과를 넘겨 창이 멈추지 않게 했습니다.
-- exe 파일 속성(자세히 탭)에 버전이 표시됩니다.
-- 명령줄: `agebox-cli c / x / l`, `--version`.
+- Archives files and folders with tar, compresses with zstd and encrypts the whole stream with the official age (v1.3.1, scrypt passphrase mode). Everything is streamed, so memory use stays flat regardless of file size.
+- The result has a random name (like `k3v9q2xw7m.age`); original names, folder structure and sizes exist only inside the encryption.
+- Wrong passwords and damaged files are rejected and nothing is left behind. Existing names are never overwritten; `(1)` is added instead.
+- UI: a time capsule design (gunmetal and brass) built with CustomTkinter. It follows the Windows light/dark setting and supports drag and drop as well as buttons.
+- Icon: an original design of a gunmetal capsule with brass bands and a dial lock (`make_icon.py`).
+- Worker threads never touch the UI directly and hand results over through a queue, so the window never freezes.
+- The version appears in the exe file properties (Details tab).
+- Command line: `agebox-cli c / x / l`, `--version`.
