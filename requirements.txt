@@ -1,0 +1,5 @@
+zstandard==0.25.0
+tkinterdnd2==0.7.0
+customtkinter==6.0.0
+pillow==13.0.0
+pyinstaller==6.22.3
