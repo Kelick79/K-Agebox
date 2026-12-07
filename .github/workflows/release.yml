@@ -125,14 +125,15 @@ jobs:
         run: |
           New-Item -ItemType Directory release | Out-Null
           Copy-Item dist\agebox.exe, dist\agebox-cli.exe, "dist\agebox-intro-v$env:VERSION.html", dist\THIRD_PARTY_LICENSES.txt, dist\notes.md, LICENSE, THIRD_PARTY_NOTICES.md release\
-          Get-ChildItem release | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Tee-Object release\SHA256SUMS.txt
+          Get-ChildItem release -Exclude notes.md | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Tee-Object release\SHA256SUMS.txt
 
       - name: Privacy scan (exe, intro page, notes, licenses)
         env:
           PYTHONUTF8: "1"
         run: |
           # No personal words and no user folder paths of the build machine may reach a public release.
-          python privacy_scan.py release
+          # --unpack-exe also opens the PyInstaller archives, whose contents are compressed inside the exe.
+          python privacy_scan.py --unpack-exe release
           if ($LASTEXITCODE) { exit 1 }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

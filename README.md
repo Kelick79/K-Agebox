@@ -69,7 +69,7 @@ To use age built from source instead, install Go, run `set GOBIN=%CD%\bin` and `
 
 Run `python fetch_age.py`, then `python -m unittest discover -s tests -v` (the tests use the age in `bin\`; `AGEBOX_AGE_DIR` can point elsewhere). GitHub Actions runs them on Windows for every push and pull request, and again before every release build.
 
-`tests/test_no_real_name.py` uses `privacy_scan.py` to check that no tracked file, images included, contains personal information. The banned words are stored only as hashes. The release build applies the same scan to the exe, the intro page and the release notes and refuses to publish if anything is found.
+`tests/test_no_real_name.py` uses `privacy_scan.py` to check that no tracked file, images included, contains personal information. The banned words are stored only as hashes. The release build applies the same scan to the exe (including every file packed inside it), the intro page and the release notes, and refuses to publish if anything is found.
 
 ## Opening files without agebox (no lock-in)
 

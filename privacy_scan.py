@@ -1,7 +1,9 @@
 """Checks files for personally identifying information. Used by the repository tests and by the release build
 (exe, intro page, release notes).
 
-Usage: python privacy_scan.py FILE_OR_FOLDER ...     (exit code 1 when something is found)
+Usage: python privacy_scan.py [--unpack-exe] FILE_OR_FOLDER ...     (exit code 1 when something is found)
+       --unpack-exe also scans every file packed inside PyInstaller exe files (needs PyInstaller installed),
+       because the packed archive is compressed and a plain byte scan cannot see into it.
 
 1) Banned words are stored only as SHA-256 hashes, so this public file does not reveal them.
    Each file is read as latin-1 and as UTF-16LE and split into lowercase alphanumeric runs, where single separators
@@ -30,7 +32,9 @@ BANNED = frozenset({
 # User folders of the build machine. Shared runner accounts and placeholder names are allowed.
 USER_PATH = re.compile(r"(?:[a-z]:[\\/]+users[\\/]+|/home/|/users/)([a-z0-9._-]{2,})", re.I)
 ALLOWED_USERS = {"runneradmin", "runner", "public", "default", "default user", "all users", "user", "username",
-                 "me", "you", "name", "example"}
+                 "me", "you", "name", "example",
+                 # example paths inside third-party code bundled in the exe (CPython docs, PyInstaller sources)
+                 "barney", "brenainn"}
 
 
 def _texts(data: bytes) -> tuple[str, str]:
@@ -69,18 +73,54 @@ def user_paths(data: bytes) -> set[str]:
     return found
 
 
-def scan(paths: list[Path], check_user_paths: bool = True) -> list[str]:
+def _check(label: str, data: bytes, check_user_paths: bool) -> list[str]:
+    problems = []
+    if banned_hit(data):
+        problems.append(f"{label}: personal word")
+    if check_user_paths:
+        for hit in sorted(user_paths(data))[:5]:
+            problems.append(f"{label}: user folder path {hit!r}")
+    return problems
+
+
+def pyinstaller_entries(exe: Path):
+    """Yields (name, bytes) for every file packed in a PyInstaller exe, including modules inside the PYZ archive."""
+    import tempfile
+    from PyInstaller.archive.readers import CArchiveReader, ZlibArchiveReader
+    arch = CArchiveReader(str(exe))
+    for name in arch.toc:
+        data = arch.extract(name)
+        if not isinstance(data, bytes):
+            continue
+        if name.lower().endswith(".pyz"):
+            with tempfile.TemporaryDirectory() as tmp:
+                pyz = Path(tmp) / "a.pyz"
+                pyz.write_bytes(data)
+                z = ZlibArchiveReader(str(pyz))
+                for mod in z.toc:
+                    try:
+                        code = z.extract(mod, raw=True)
+                    except TypeError:
+                        code = z.extract(mod)
+                    if isinstance(code, bytes):
+                        yield f"{name}/{mod}", code
+        else:
+            yield name, data
+
+
+def scan(paths: list[Path], check_user_paths: bool = True, unpack_exe: bool = False) -> list[str]:
     problems = []
     files = []
     for p in paths:
         files += [f for f in p.rglob("*") if f.is_file()] if p.is_dir() else [p]
     for f in files:
-        data = f.read_bytes()
-        if banned_hit(data):
-            problems.append(f"{f}: personal word")
-        if check_user_paths:
-            for hit in sorted(user_paths(data))[:5]:
-                problems.append(f"{f}: user folder path {hit!r}")
+        problems += _check(str(f), f.read_bytes(), check_user_paths)
+        if unpack_exe and f.suffix.lower() == ".exe":
+            count = 0
+            for name, data in pyinstaller_entries(f):
+                count += 1
+                problems += _check(f"{f}!{name}", data, check_user_paths)
+            print(f"{f}: scanned {count} packed files")
     return problems
 
 
@@ -88,10 +128,12 @@ def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
         return 2
-    problems = scan([Path(a) for a in argv])
+    unpack = "--unpack-exe" in argv
+    args = [a for a in argv if a != "--unpack-exe"]
+    problems = scan([Path(a) for a in args], unpack_exe=unpack)
     for line in problems:
         print(line, file=sys.stderr)
-    print("privacy scan: " + ("FAILED" if problems else "OK") + f" ({len(argv)} path(s))")
+    print("privacy scan: " + ("FAILED" if problems else "OK") + f" ({len(args)} path(s))")
     return 1 if problems else 0
 
 

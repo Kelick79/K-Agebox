@@ -17,7 +17,7 @@ if exist dist\agebox-intro-v*.html del /q dist\agebox-intro-v*.html
 python make_intro.py dist || goto :err
 python make_notices.py dist || goto :err
 REM Check whether personal words or this PC's user folder path ended up in the exe. Public releases come only from GitHub Actions.
-python privacy_scan.py dist || echo [WARNING] The files above contain information about this PC. Keep this build for personal use and do not publish it.
+python privacy_scan.py --unpack-exe dist || echo [WARNING] The files above contain information about this PC. Keep this build for personal use and do not publish it.
 set REL=releases\v%VER%
 if not exist %REL% mkdir %REL%
 copy /y dist\agebox.exe %REL%\ >nul || goto :err
