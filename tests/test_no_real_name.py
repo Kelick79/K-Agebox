@@ -35,7 +35,9 @@ class NoRealName(unittest.TestCase):
         self.assertTrue(privacy_scan.banned_hit(b"C:\\_ZqxWvuWorks\\x", fake))
         self.assertTrue(privacy_scan.banned_hit(b"me@zqxwvu.example", fake))
         self.assertTrue(privacy_scan.banned_hit("ZQXWVU".encode("utf-16-le"), fake))
-        self.assertFalse(privacy_scan.banned_hit(b"zqxwv u", fake))
+        self.assertTrue(privacy_scan.banned_hit(b"Zqx Wvu", fake))
+        self.assertTrue(privacy_scan.banned_hit(b"zqx.wvu@example.com", fake))
+        self.assertFalse(privacy_scan.banned_hit(b"zqx, wvu", fake))
         self.assertFalse(privacy_scan.banned_hit(b"Kelick - Directed by Human"))
 
     def test_detector_catches_user_folders(self):

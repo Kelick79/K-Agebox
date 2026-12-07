@@ -4,9 +4,11 @@
 Usage: python privacy_scan.py FILE_OR_FOLDER ...     (exit code 1 when something is found)
 
 1) Banned words are stored only as SHA-256 hashes, so this public file does not reveal them.
-   Each file is read as latin-1 and as UTF-16LE, split into lowercase alphanumeric runs, and every substring of a
-   banned word's length is hashed and compared. Words hidden inside paths, e-mail addresses or UTF-16 strings in an
-   exe are caught as well.
+   Each file is read as latin-1 and as UTF-16LE and split into lowercase alphanumeric runs, where single separators
+   (space, dot, underscore, hyphen) are dropped so "first last", "first.last" and "first_last" read as "firstlast".
+   Every substring of a banned word's length is hashed and compared. Words hidden inside paths, e-mail addresses or
+   UTF-16 strings in an exe are caught as well. Only distinctive words are banned (a common first name alone would
+   match unrelated people credited in third-party license texts).
 2) User folder paths: `C:\\Users\\<name>` or `/home/<name>` of the build machine embedded in a file are reported.
    The shared GitHub Actions runner accounts (runneradmin and similar) are allowed.
 
@@ -22,7 +24,6 @@ from pathlib import Path
 # (length, sha256(lowercase word))
 BANNED = frozenset({
     (10, "1b9846779db4ca80e15dab8153dc9f0eb53f84f9f1c67f965f28fa7bd601f5cf"),
-    (6, "7ee8118150e0ce023742beba6f10bf23aabbf0bc2c182f36fd1a6753cd21b4c6"),
     (7, "c1eb8e913000a8eb4e47226e1d8a9626a57c662197d9c051e6cf255d9c0c944f"),
     (7, "a5893a42b82043e945e25fba3ebd7d7d8b803b4bd946a1b8c461f62d6dc808d2"),
 })
@@ -36,12 +37,22 @@ def _texts(data: bytes) -> tuple[str, str]:
     return data.decode("latin-1"), data.decode("utf-16-le", errors="ignore")
 
 
+_RUN = re.compile(r"[a-z0-9]+(?:[ ._\-][a-z0-9]+)*")
+_SEP = re.compile(r"[ ._\-]")
+
+
+def _runs(text: str, min_len: int):
+    for m in _RUN.finditer(text):
+        run = _SEP.sub("", m.group(0))
+        if len(run) >= min_len:
+            yield run
+
+
 def banned_hit(data: bytes, banned=BANNED) -> bool:
     lengths = sorted({n for n, _ in banned})
     hashes = {h for _, h in banned}
-    run_re = re.compile(r"[a-z0-9]{%d,}" % lengths[0])
     for text in _texts(data):
-        for run in run_re.findall(text.lower()):
+        for run in _runs(text.lower(), lengths[0]):
             for n in lengths:
                 for i in range(len(run) - n + 1):
                     if hashlib.sha256(run[i:i + n].encode()).hexdigest() in hashes:
