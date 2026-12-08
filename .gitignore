@@ -16,3 +16,4 @@ bin/
 *.pem
 *.key
 settings.json
+_site/

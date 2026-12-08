@@ -1,8 +1,10 @@
-# Builds agebox.exe on Windows and creates a GitHub Release with the intro page and license files.
+# Builds agebox.exe on Windows and creates a GitHub Release with the license files.
+# The app's web page is the GitHub Pages site (pages.yml), not a release file.
 # Run: repository > Actions > "Build and release" > Run workflow
 #   version: same value as version.py (e.g. 1.1.4). The release and tag are named v<version>.
 #   ref:     commit or branch to build (default: main)
 #   draft:   default true. The release is created as a draft; publish it from the Releases page after checking it.
+#            Publishing it there updates the website on its own (pages.yml listens for published releases).
 #
 # Security notes:
 #   - The build job, which installs third-party packages, has a read-only token. Only the small publish job
@@ -98,11 +100,10 @@ jobs:
           pyinstaller --noconfirm --onefile --console --name agebox-cli --icon assets\agebox.ico --version-file version_info.txt @add cli.py
           if ($LASTEXITCODE) { exit 1 }
 
-      - name: Intro page and third-party licenses
+      - name: Third-party licenses
         env:
           PYTHONUTF8: "1"
         run: |
-          python make_intro.py dist; if ($LASTEXITCODE) { exit 1 }
           python make_notices.py dist; if ($LASTEXITCODE) { exit 1 }
 
       - name: Smoke test
@@ -124,10 +125,10 @@ jobs:
       - name: Collect release files
         run: |
           New-Item -ItemType Directory release | Out-Null
-          Copy-Item dist\agebox.exe, dist\agebox-cli.exe, "dist\agebox-intro-v$env:VERSION.html", dist\THIRD_PARTY_LICENSES.txt, dist\notes.md, LICENSE, THIRD_PARTY_NOTICES.md release\
+          Copy-Item dist\agebox.exe, dist\agebox-cli.exe, dist\THIRD_PARTY_LICENSES.txt, dist\notes.md, LICENSE, THIRD_PARTY_NOTICES.md release\
           Get-ChildItem release -Exclude notes.md | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Tee-Object release\SHA256SUMS.txt
 
-      - name: Privacy scan (exe, intro page, notes, licenses)
+      - name: Privacy scan (exe, notes, licenses)
         env:
           PYTHONUTF8: "1"
         run: |
@@ -148,6 +149,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     env:
       VERSION: ${{ inputs.version }}
       DRAFT: ${{ inputs.draft }}
@@ -173,5 +175,12 @@ jobs:
           draft=()
           if [ "$DRAFT" = "true" ]; then draft=(--draft); fi
           gh release create "v${VERSION}" --target "$TARGET" --title "agebox v${VERSION}" --notes-file notes.md "${draft[@]}" \
-            agebox.exe agebox-cli.exe "agebox-intro-v${VERSION}.html" \
+            agebox.exe agebox-cli.exe \
             LICENSE THIRD_PARTY_NOTICES.md THIRD_PARTY_LICENSES.txt SHA256SUMS.txt
+
+      - name: Update the website
+        if: inputs.draft == false
+        run: |
+          # A release created with this workflow's token does not trigger other workflows, so start pages.yml here.
+          # A draft published later on the Releases page triggers it by itself.
+          gh workflow run pages.yml --ref main || echo "::warning::Could not start the website update. Run the Website workflow manually."

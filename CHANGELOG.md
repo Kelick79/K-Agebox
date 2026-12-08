@@ -1,6 +1,14 @@
 # Changelog
 
-The version is set in one place, `version.py`. For a new version, raise it there and add a section here. The release workflow creates the `vX.Y.Z` tag, and the section becomes the release notes.
+The version is set in one place, `version.py`. For a new version, raise it there and add a section here. The release workflow creates the `vX.Y.Z` tag, and the section becomes the release notes. Changes not released yet are collected under **Unreleased** and move into the next version's section.
+
+## Unreleased
+
+The app works as before. Its web page moved from a release file to a website.
+
+- New website on GitHub Pages: https://kelick79.github.io/K-Agebox/ with download buttons for the latest release, screenshots, features, security notes, how to verify a download and the change history. It is built by `make_site.py` from `site/` and deployed by `.github/workflows/pages.yml`, and it updates by itself when a release is published or the site sources change on `main`.
+- Releases no longer include the `agebox-intro-v<version>.html` page (`make_intro.py` was removed).
+- The website is a static page with no scripts, web fonts or trackers, enforced by a Content-Security-Policy, and it passes `privacy_scan.py` before every deployment.
 
 ## v1.1.4 (2026-12-07)
 

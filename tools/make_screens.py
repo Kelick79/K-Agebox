@@ -1,4 +1,4 @@
-"""Renders the README / intro page screenshots in docs/screens/ from the real GUI code.
+"""Renders the README / website screenshots in docs/screens/ from the real GUI code.
 
 Runs on Linux under a virtual X display, so nothing from a personal desktop (file names, paths, taskbar) can appear:
     xvfb-run -a -s "-screen 0 1600x1200x24" python tools/make_screens.py

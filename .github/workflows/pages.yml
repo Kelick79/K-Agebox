@@ -1,0 +1,112 @@
+# Builds the website (make_site.py) and deploys it to GitHub Pages: https://kelick79.github.io/K-Agebox/
+# One-time setup by the owner: Settings > Pages > Build and deployment > Source: GitHub Actions.
+#
+# When it runs:
+#   - a push to main that changes the site, its sources or the changelog
+#   - manually (Actions > "Website" > Run workflow)
+#   - a release being published, unpublished or deleted. The release event runs on the tag, which the github-pages
+#     environment does not allow to deploy, so that run only starts this workflow again on main (relay job).
+#     release.yml does the same after it publishes a non-draft release.
+#
+# Security notes:
+#   - Static page: no scripts, web fonts or third-party requests (Content-Security-Policy in the page).
+#   - Actions are pinned to full commit SHAs. The build job only reads; only the deploy job can write to Pages.
+#   - The built site passes privacy_scan.py before it is uploaded.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "make_site.py"
+      - "CHANGELOG.md"
+      - "docs/screens/**"
+      - "assets/agebox.png"
+      - "i18n.py"
+      - "version.py"
+      - "privacy_scan.py"
+      - ".github/workflows/pages.yml"
+  release:
+    types: [published, unpublished, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  relay:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Rebuild the site from main
+        run: gh workflow run pages.yml --ref main
+
+  build:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Latest published release
+        id: rel
+        run: |
+          set -euo pipefail
+          # Drafts and pre-releases are ignored. Empty when nothing is published yet.
+          tag="$(gh release view --json tagName -q .tagName 2>/dev/null || true)"
+          ver="${tag#v}"
+          if [ -n "$ver" ] && ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "unexpected tag: $tag"; exit 1; fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "latest published release: ${ver:-none}"
+
+      - name: Build site
+        env:
+          PYTHONUTF8: "1"
+          RELEASE: ${{ steps.rel.outputs.version }}
+        run: |
+          if [ -n "$RELEASE" ]; then python make_site.py _site --release "$RELEASE"; else python make_site.py _site; fi
+
+      - name: Privacy scan (site)
+        env:
+          PYTHONUTF8: "1"
+        run: python privacy_scan.py _site
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

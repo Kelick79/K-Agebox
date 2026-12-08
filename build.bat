@@ -13,8 +13,6 @@ python make_version.py || goto :err
 pyinstaller --noconfirm --onefile --windowed --name agebox --icon assets\agebox.ico --version-file version_info.txt --add-data "assets;assets" --collect-all tkinterdnd2 --collect-all customtkinter %ADD% gui.py || goto :err
 pyinstaller --noconfirm --onefile --console --name agebox-cli --icon assets\agebox.ico --version-file version_info.txt %ADD% cli.py || goto :err
 for /f %%v in ('python -c "from version import __version__;print(__version__)"') do set VER=%%v
-if exist dist\agebox-intro-v*.html del /q dist\agebox-intro-v*.html
-python make_intro.py dist || goto :err
 python make_notices.py dist || goto :err
 REM Check whether personal words or this PC's user folder path ended up in the exe. Public releases come only from GitHub Actions.
 python privacy_scan.py --unpack-exe dist || echo [WARNING] The files above contain information about this PC. Keep this build for personal use and do not publish it.
@@ -22,14 +20,13 @@ set REL=releases\v%VER%
 if not exist %REL% mkdir %REL%
 copy /y dist\agebox.exe %REL%\ >nul || goto :err
 copy /y dist\agebox-cli.exe %REL%\ >nul || goto :err
-copy /y dist\agebox-intro-v%VER%.html %REL%\ >nul || goto :err
 copy /y dist\THIRD_PARTY_LICENSES.txt %REL%\ >nul
 copy /y CHANGELOG.md %REL%\ >nul
 copy /y README.md %REL%\ >nul
 copy /y LICENSE %REL%\ >nul
 copy /y THIRD_PARTY_NOTICES.md %REL%\ >nul
 echo.
-echo Done v%VER%: dist\agebox.exe (GUI), dist\agebox-cli.exe (command line), dist\agebox-intro-v%VER%.html
+echo Done v%VER%: dist\agebox.exe (GUI), dist\agebox-cli.exe (command line)
 echo Release folder: %REL%\
 pause
 exit /b 0
