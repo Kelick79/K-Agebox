@@ -8,6 +8,7 @@ The app works as before. Its web page moved from a release file to a website.
 
 - New website on GitHub Pages: https://kelick79.github.io/K-Agebox/ with download buttons for the latest release, screenshots, features, security notes, how to verify a download and the change history. It is built by `make_site.py` from `site/` and deployed by `.github/workflows/pages.yml`, and it updates by itself when a release is published or the site sources change on `main`.
 - Releases no longer include the `agebox-intro-v<version>.html` page (`make_intro.py` was removed).
+- Sponsor links: `.github/FUNDING.yml` shows GitHub's Sponsor button on the repository, and the website and README link to [GitHub Sponsors](https://github.com/sponsors/Kelick79).
 - The website is a static page with no scripts, web fonts or trackers, enforced by a Content-Security-Policy, and it passes `privacy_scan.py` before every deployment.
 
 ## v1.1.4 (2026-12-07)

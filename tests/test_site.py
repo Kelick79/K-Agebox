@@ -40,6 +40,7 @@ class Site(unittest.TestCase):
         for ref in re.findall(r'src="([^"]+)"', page):
             self.assertFalse(ref.startswith("http"), f"external resource {ref}")
         self.assertIn("Kelick - Directed by Human", page)
+        self.assertIn(make_site.SPONSOR_URL, page)
 
     def test_unreleased_changes_hidden(self):
         _, page = self.build("1.1.3")
