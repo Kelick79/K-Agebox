@@ -1,6 +1,6 @@
 # agebox: a password time capsule that hides file names too (Windows)
 
-**Website: https://kelick79.github.io/K-Agebox/**
+**Website: https://kelick79.github.io/K-Agebox/** · [Sponsor](https://github.com/sponsors/Kelick79)
 
 By **Kelick - Directed by Human** · License: [MIT](LICENSE) · Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · Security: [SECURITY.md](SECURITY.md)
 
@@ -112,3 +112,7 @@ agebox is released under the [MIT License](LICENSE). Copyright (c) 2026 Kelick -
 Notices for the bundled components (age under BSD-3-Clause, python-zstandard, CustomTkinter, tkinterdnd2, Pillow, Python, Tcl/Tk, the PyInstaller bootloader and others) are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and every release includes the collected license texts (`THIRD_PARTY_LICENSES.txt`).
 
 This software is provided as is, without warranty of any kind. If you forget the password, nobody can recover the files.
+
+## Support
+
+agebox is free and stays free. If it is useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/Kelick79).

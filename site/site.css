@@ -25,6 +25,8 @@ nav.bar .brand img { width:28px; height:28px; }
 nav.bar .links { margin-left:auto; display:flex; gap:18px; }
 nav.bar .links a { color:#C3C7CF; text-decoration:none; font-size:14px; }
 nav.bar .links a:hover { color:var(--brass3); }
+nav.bar .links a.sponsor { color:var(--brass3); border:1px solid rgba(214,167,79,.45); border-radius:999px; padding:2px 12px; margin-top:-3px; }
+nav.bar .links a.sponsor:hover { background:rgba(214,167,79,.12); }
 
 /* hero */
 header.hero { background:radial-gradient(1200px 520px at 80% -10%, var(--gun3) 0%, var(--gun) 45%, var(--gun2) 100%);

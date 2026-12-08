@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = "Kelick79/K-Agebox"
 REPO_URL = f"https://github.com/{REPO}"
 SITE_URL = "https://kelick79.github.io/K-Agebox"
+SPONSOR_URL = "https://github.com/sponsors/Kelick79"
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 
 
@@ -111,7 +112,7 @@ def build(out: Path, release: str | None) -> Path:
     langs = "".join(f'<div class="lang{" def" if c == "en" else ""}"><b>{html.escape(n)}</b>'
                     f'<span>{c}{" · default" if c == "en" else ""}</span></div>' for c, n in LANGUAGES.items())
     values = {
-        "author": html.escape(AUTHOR), "site_url": SITE_URL, "repo_url": REPO_URL, "releases_url": releases_url,
+        "author": html.escape(AUTHOR), "site_url": SITE_URL, "repo_url": REPO_URL, "sponsor_url": SPONSOR_URL, "releases_url": releases_url,
         "exe_url": exe_url, "cli_url": cli_url, "sums_url": sums_url,
         "version_badge": badge, "exe_note": exe_note, "download_sub": download_sub,
         "lang_count": str(len(LANGUAGES)), "langs": langs,
