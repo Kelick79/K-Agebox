@@ -1,5 +1,5 @@
 """Checks files for personally identifying information. Used by the repository tests and by the release build
-(exe, intro page, release notes).
+(exe, release notes) and by the website workflow (built site).
 
 Usage: python privacy_scan.py [--unpack-exe] FILE_OR_FOLDER ...     (exit code 1 when something is found)
        --unpack-exe also scans every file packed inside PyInstaller exe files (needs PyInstaller installed),

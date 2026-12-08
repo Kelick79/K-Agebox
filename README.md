@@ -1,5 +1,7 @@
 # agebox: a password time capsule that hides file names too (Windows)
 
+**Website: https://kelick79.github.io/K-Agebox/**
+
 By **Kelick - Directed by Human** · License: [MIT](LICENSE) · Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · Security: [SECURITY.md](SECURITY.md)
 
 agebox seals files and folders into one password-protected file. It **archives them with tar, compresses with zstd and encrypts the whole stream with the official [age](https://github.com/FiloSottile/age)**. The three steps run as one pipe, so memory use stays around **300 MB even for tens of gigabytes**.
@@ -10,7 +12,7 @@ agebox does not implement any cryptography. It calls the official age (v1.3.1) a
 
 ## Download
 
-Get `agebox.exe` (GUI) and `agebox-cli.exe` (command line) from [Releases](../../releases). Release files are built from this repository by GitHub Actions on a Windows runner (`.github/workflows/release.yml`), and each release lists their SHA-256 in `SHA256SUMS.txt`. No installation is needed.
+Get `agebox.exe` (GUI) and `agebox-cli.exe` (command line) from the [website](https://kelick79.github.io/K-Agebox/#download) or [Releases](../../releases). Release files are built from this repository by GitHub Actions on a Windows runner (`.github/workflows/release.yml`), and each release lists their SHA-256 in `SHA256SUMS.txt`. No installation is needed.
 
 ## Usage
 
@@ -69,7 +71,15 @@ To use age built from source instead, install Go, run `set GOBIN=%CD%\bin` and `
 
 Run `python fetch_age.py`, then `python -m unittest discover -s tests -v` (the tests use the age in `bin\`; `AGEBOX_AGE_DIR` can point elsewhere). GitHub Actions runs them on Windows for every push and pull request, and again before every release build.
 
-`tests/test_no_real_name.py` uses `privacy_scan.py` to check that no tracked file, images included, contains personal information. The banned words are stored only as hashes. The release build applies the same scan to the exe (including every file packed inside it), the intro page and the release notes, and refuses to publish if anything is found.
+`tests/test_no_real_name.py` uses `privacy_scan.py` to check that no tracked file, images included, contains personal information. The banned words are stored only as hashes. The release build applies the same scan to the exe (including every file packed inside it) and the release notes, and the website workflow applies it to the built site. Neither publishes if anything is found.
+
+## Website
+
+The website (https://kelick79.github.io/K-Agebox/) is built by `make_site.py` from `site/index.html` and `site/site.css`, together with `assets/agebox.png`, the screenshots in `docs/screens/` and `CHANGELOG.md`. `.github/workflows/pages.yml` deploys it to GitHub Pages when the site sources change on `main`, when a release is published, unpublished or deleted, or when it is run manually. Its download buttons point at the files of the latest published release, and the change history shows only released versions.
+
+- Preview locally: `python make_site.py` and open `_site/index.html`. `python make_site.py _site --release 1.1.4` shows the page as it looks for that release.
+- The page loads no scripts, web fonts or trackers, which its Content-Security-Policy enforces.
+- One-time setup by the repository owner: Settings > Pages > Build and deployment > Source: **GitHub Actions**.
 
 ## Opening files without agebox (no lock-in)
 
